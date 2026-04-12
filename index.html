@@ -9963,32 +9963,6 @@ Rules:
       }
 
       async function callClaude(system, messages) {
-        // Check rate limit before calling AI
-        if (currentUser) {
-          const limitRes = await fetch('/api/rate-limit', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              username:  currentUser,
-              isPremium: String(isPremiumUser()),
-              action:    'increment'
-            })
-          });
-          const limitData = await limitRes.json();
-          if (!limitData.allowed) {
-            // Show upgrade prompt if free user hit limit
-            if (!isPremiumUser()) {
-              toast('Daily AI limit reached! Upgrade to Premium for unlimited access 🚀', 'error');
-              setTimeout(() => openUpgradeModal(), 1500);
-            }
-            throw new Error(limitData.message || 'Daily limit reached');
-          }
-          // Show remaining count to free users
-          if (!isPremiumUser() && limitData.remaining <= 3) {
-            toast(`${limitData.remaining} free AI questions left today`, 'info');
-          }
-        }
-
         const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
